@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Revenue Intelligence Panel — Meridian Health</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #F5F7FA;
+      color: #1A1A2E;
+      font-size: 13px;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: #1A1A2E;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #FF7A59;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .hs-logo {
+      background: #FF7A59;
+      color: white;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+    .header-title { color: #FFFFFF; font-weight: 700; font-size: 14px; }
+    .header-sub { color: #9B9BB0; font-size: 11px; margin-top: 1px; }
+    .header-badge {
+      background: #00C4B4;
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Account Bar ── */
+    .account-bar {
+      background: #FFFFFF;
+      border-bottom: 1px solid #E8E8EE;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .account-name { font-weight: 700; font-size: 15px; color: #1A1A2E; }
+    .account-meta { color: #9B9BB0; font-size: 11px; margin-top: 2px; }
+    .account-tags { display: flex; gap: 6px; }
+    .tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 20px;
+      letter-spacing: 0.3px;
+    }
+    .tag-tier { background: #FFF3F0; color: #FF7A59; border: 1px solid #FFD4C8; }
+    .tag-ind  { background: #E8F8F3; color: #0D7E5E; border: 1px solid #B3E6D5; }
+    .tag-renew { background: #EBF5FB; color: #1A5276; border: 1px solid #AED6F1; }
+
+    /* ── Main Grid ── */
+    .main { padding: 14px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* ── Cards ── */
+    .card {
+      background: #FFFFFF;
+      border-radius: 8px;
+      border: 1px solid #E8E8EE;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      overflow: hidden;
+    }
+    .card.full { grid-column: 1 / -1; }
+    .card-header {
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #F0F0F5;
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #6B6B85;
+    }
+    .card-body { padding: 12px 14px; }
+
+    /* ── Health Score ── */
+    .health-score-wrap { display: flex; align-items: center; gap: 14px; }
+    .score-ring {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+    }
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-ring .score-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-num { font-size: 20px; font-weight: 800; color: #0D7E5E; }
+    .score-label { font-size: 8px; color: #9B9BB0; font-weight: 600; letter-spacing: 0.5px; margin-top: -2px; }
+    .health-details { flex: 1; }
+    .health-status {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0D7E5E;
+      margin-bottom: 4px;
+    }
+    .health-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+    .health-metric { font-size: 11px; color: #6B6B85; }
+    .health-val { font-size: 11px; font-weight: 700; color: #1A1A2E; }
+    .trend { font-size: 10px; margin-left: 3px; }
+    .trend.up { color: #0D7E5E; }
+    .trend.down { color: #C0392B; }
+    .trend.flat { color: #9B9BB0; }
+
+    /* ── Mini bar chart ── */
+    .sparkbar-wrap { display: flex; align-items: flex-end; gap: 3px; height: 32px; margin-top: 8px; }
+    .sparkbar {
+      flex: 1;
+      border-radius: 2px 2px 0 0;
+      background: #E8F8F3;
+      position: relative;
+      transition: background 0.2s;
+    }
+    .sparkbar.active { background: #0D7E5E; }
+    .sparkbar.warn { background: #FF991F; }
+    .sparkbar-labels { display: flex; gap: 3px; margin-top: 3px; }
+    .sparkbar-label { flex: 1; text-align: center; font-size: 8px; color: #9B9BB0; }
+
+    /* ── Assets ── */
+    .asset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .asset-item {
+      border: 1px solid #E8E8EE;
+      border-radius: 6px;
+      padding: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+    .asset-item:hover { border-color: #FF7A59; box-shadow: 0 2px 8px rgba(255,122,89,0.12); }
+    .asset-thumb {
+      width: 100%;
+      height: 40px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .asset-name { font-size: 10px; font-weight: 700; color: #1A1A2E; }
+    .asset-type { font-size: 9px; color: #9B9BB0; margin-top: 1px; }
+    .asset-badge {
+      position: absolute;
+      top: 5px; right: 5px;
+      background: #E8F8F3;
+      color: #0D7E5E;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 10px;
+    }
+
+    /* ── Activity Feed ── */
+    .activity-list { display: flex; flex-direction: column; gap: 8px; }
+    .activity-item { display: flex; gap: 10px; align-items: flex-start; }
+    .activity-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .dot-call { background: #EBF5FB; }
+    .dot-email { background: #FFF3F0; }
+    .dot-ticket { background: #FFF8E1; }
+    .dot-deal { background: #E8F8F3; }
+    .activity-text { flex: 1; }
+    .activity-desc { font-size: 11px; color: #1A1A2E; line-height: 1.4; }
+    .activity-desc strong { font-weight: 700; }
+    .activity-time { font-size: 10px; color: #9B9BB0; margin-top: 2px; }
+
+    /* ── Tickets ── */
+    .ticket-list { display: flex; flex-direction: column; gap: 7px; }
+    .ticket-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #E8E8EE;
+    }
+    .ticket-pri {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    }
+    .pri-high { background: #C0392B; }
+    .pri-med  { background: #FF991F; }
+    .pri-low  { background: #0D7E5E; }
+    .ticket-text { flex: 1; font-size: 11px; color: #1A1A2E; }
+    .ticket-id { font-size: 10px; color: #9B9BB0; flex-shrink: 0; }
+    .ticket-status {
+      font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 10px; flex-shrink: 0;
+    }
+    .status-open { background: #FFF3F0; color: #FF7A59; }
+    .status-prog { background: #EBF5FB; color: #1A5276; }
+
+    /* ── Recommended Actions ── */
+    .action-list { display: flex; flex-direction: column; gap: 7px; }
+    .action-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border-left: 3px solid;
+      background: #FAFAFA;
+    }
+    .action-item.priority { border-color: #FF7A59; background: #FFF9F8; }
+    .action-item.normal   { border-color: #00C4B4; background: #F5FFFE; }
+    .action-icon { font-size: 14px; flex-shrink: 0; }
+    .action-text { flex: 1; }
+    .action-title { font-size: 11px; font-weight: 700; color: #1A1A2E; }
+    .action-sub   { font-size: 10px; color: #9B9BB0; margin-top: 1px; }
+    .action-btn {
+      font-size: 10px; font-weight: 700;
+      padding: 4px 10px; border-radius: 4px;
+      border: none; cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-orange { background: #FF7A59; color: white; }
+    .btn-teal   { background: #00C4B4; color: white; }
+
+    /* ── Footer ── */
+    .footer {
+      background: #F0F0F5;
+      border-top: 1px solid #E8E8EE;
+      padding: 7px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-note { font-size: 10px; color: #9B9BB0; }
+    .footer-pill {
+      font-size: 10px; font-weight: 700;
+      background: #1A1A2E; color: #FF7A59;
+      padding: 3px 10px; border-radius: 20px;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #F5F7FA; }
+    ::-webkit-scrollbar-thumb { background: #D0D0DC; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="hs-logo">HS</div>
+    <div>
+      <div class="header-title">Revenue Intelligence Panel</div>
+      <div class="header-sub">Powered by HubSpot UI Extensions</div>
+    </div>
+  </div>
+  <div class="header-badge">LIVE DATA</div>
+</div>
+
+<!-- ACCOUNT BAR -->
+<div class="account-bar">
+  <div>
+    <div class="account-name">Meridian Health Systems</div>
+    <div class="account-meta">Sarah Chen, VP Operations &nbsp;·&nbsp; sarah.chen@meridianhealth.com &nbsp;·&nbsp; (415) 882-4401</div>
+  </div>
+  <div class="account-tags">
+    <span class="tag tag-tier">Enterprise Tier</span>
+    <span class="tag tag-ind">Healthcare</span>
+    <span class="tag tag-renew">Renews Jun 2026</span>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="main">
+
+  <!-- Card 1: Account Health Score -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Account Health Score</span>
+      <span style="font-size:10px;color:#9B9BB0;">Updated 2 hrs ago</span>
+    </div>
+    <div class="card-body">
+      <div class="health-score-wrap">
+        <div class="score-ring">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#E8F8F3" stroke-width="7"/>
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#0D7E5E" stroke-width="7"
+              stroke-dasharray="188.5" stroke-dashoffset="37.7" stroke-linecap="round"/>
+          </svg>
+          <div class="score-text">
+            <span class="score-num">82</span>
+            <span class="score-label">/ 100</span>
+          </div>
+        </div>
+        <div class="health-details">
+          <div class="health-status">Healthy ↑</div>
+          <div class="health-row">
+            <span class="health-metric">Product Usage</span>
+            <span class="health-val">94% <span class="trend up">↑</span></span>
+          </div>
+          <div class="health-row">
+            <span class="health-metric">Support Satisfaction</span>
+            <span class="health-val">4.8/5 <span class="trend flat">→</span></span>
+          </div>
+          <div class="health-row">
+            <span class="health-metric">Exec Engagement</span>
+            <span class="health-val">Medium <span class="trend down">↓</span></span>
+          </div>
+          <div class="health-row">
+            <span class="health-metric">Last Login</span>
+            <span class="health-val">Today</span>
+          </div>
+        </div>
+      </div>
+      <!-- Spark chart: usage last 6 months -->
+      <div style="margin-top:10px;">
+        <div style="font-size:9px;color:#9B9BB0;margin-bottom:4px;font-weight:600;letter-spacing:0.5px;">PRODUCT USAGE — LAST 6 MONTHS</div>
+        <div class="sparkbar-wrap">
+          <div class="sparkbar" style="height:55%;"></div>
+          <div class="sparkbar warn" style="height:45%;"></div>
+          <div class="sparkbar" style="height:70%;"></div>
+          <div class="sparkbar" style="height:80%;"></div>
+          <div class="sparkbar active" style="height:90%;"></div>
+          <div class="sparkbar active" style="height:94%;"></div>
+        </div>
+        <div class="sparkbar-labels">
+          <div class="sparkbar-label">Sep</div>
+          <div class="sparkbar-label">Oct</div>
+          <div class="sparkbar-label">Nov</div>
+          <div class="sparkbar-label">Dec</div>
+          <div class="sparkbar-label">Jan</div>
+          <div class="sparkbar-label">Feb</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 2: Open Support Tickets -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Open Support Tickets</span>
+      <span style="font-size:10px;color:#C0392B;font-weight:700;">2 Open</span>
+    </div>
+    <div class="card-body">
+      <div class="ticket-list">
+        <div class="ticket-item">
+          <div class="ticket-pri pri-high"></div>
+          <div class="ticket-text">SSO integration timing out on enterprise login</div>
+          <span class="ticket-id">#TK-4821</span>
+          <span class="ticket-status status-open">Open</span>
+        </div>
+        <div class="ticket-item">
+          <div class="ticket-pri pri-med"></div>
+          <div class="ticket-text">Bulk export exceeding rate limits on large datasets</div>
+          <span class="ticket-id">#TK-4790</span>
+          <span class="ticket-status status-prog">In Progress</span>
+        </div>
+        <div class="ticket-item" style="opacity:0.5;">
+          <div class="ticket-pri pri-low"></div>
+          <div class="ticket-text">Custom field mapping request — Q1 configuration</div>
+          <span class="ticket-id">#TK-4755</span>
+          <span class="ticket-status" style="background:#E8F8F3;color:#0D7E5E;">Resolved</span>
+        </div>
+      </div>
+      <div style="margin-top:10px;padding-top:8px;border-top:1px solid #F0F0F5;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:10px;color:#9B9BB0;">Avg resolution time: <strong style="color:#1A1A2E;">6.2 hrs</strong></span>
+        <span style="font-size:10px;color:#FF7A59;font-weight:700;cursor:pointer;">View all →</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 3: Approved Brand Assets (Brandfolder layer) -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Approved Assets — Healthcare</span>
+      <span style="font-size:9px;background:#FFF3F0;color:#FF7A59;border:1px solid #FFD4C8;padding:2px 7px;border-radius:10px;font-weight:700;">via Brandfolder</span>
+    </div>
+    <div class="card-body">
+      <div class="asset-grid">
+        <div class="asset-item">
+          <div class="asset-thumb" style="background:#EBF5FB;">📊</div>
+          <div class="asset-name">Healthcare ROI Deck</div>
+          <div class="asset-type">PowerPoint · 2.4MB</div>
+          <span class="asset-badge">Approved</span>
+        </div>
+        <div class="asset-item">
+          <div class="asset-thumb" style="background:#E8F8F3;">📋</div>
+          <div class="asset-name">HIPAA Compliance One-Pager</div>
+          <div class="asset-type">PDF · 840KB</div>
+          <span class="asset-badge">Approved</span>
+        </div>
+        <div class="asset-item">
+          <div class="asset-thumb" style="background:#FFF3F0;">🏥</div>
+          <div class="asset-name">Ryman Healthcare Case Study</div>
+          <div class="asset-type">PDF · 1.1MB</div>
+          <span class="asset-badge">Approved</span>
+        </div>
+        <div class="asset-item">
+          <div class="asset-thumb" style="background:#F5EEF8;">🎯</div>
+          <div class="asset-name">Platform Demo Video</div>
+          <div class="asset-type">MP4 · 3 min</div>
+          <span class="asset-badge">Approved</span>
+        </div>
+      </div>
+      <div style="margin-top:8px;font-size:10px;color:#9B9BB0;text-align:center;">4 of 18 approved assets shown · <span style="color:#FF7A59;font-weight:700;cursor:pointer;">Browse full library →</span></div>
+    </div>
+  </div>
+
+  <!-- Card 4: Recent Activity -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Recent Activity</span>
+      <span style="font-size:10px;color:#9B9BB0;">Last 30 days</span>
+    </div>
+    <div class="card-body">
+      <div class="activity-list">
+        <div class="activity-item">
+          <div class="activity-dot dot-call">📞</div>
+          <div class="activity-text">
+            <div class="activity-desc"><strong>Discovery call</strong> with Sarah Chen and Marcus Rivera — discussed Q2 expansion budget and platform roadmap alignment</div>
+            <div class="activity-time">3 days ago · 47 min</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot dot-email">📧</div>
+          <div class="activity-text">
+            <div class="activity-desc"><strong>Follow-up sent</strong> — ROI summary and Healthcare case study delivered post-call</div>
+            <div class="activity-time">3 days ago</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot dot-deal">💼</div>
+          <div class="activity-text">
+            <div class="activity-desc"><strong>Expansion opportunity</strong> created — $148K upsell, Operations Hub + 2 additional seats</div>
+            <div class="activity-time">1 week ago · Deal Stage: Demo Scheduled</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot dot-ticket">🎫</div>
+          <div class="activity-text">
+            <div class="activity-desc"><strong>Support ticket #TK-4821</strong> opened — SSO issue flagged as business-critical by Sarah Chen</div>
+            <div class="activity-time">2 weeks ago · Still Open</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 5: Recommended Next Actions (full width) -->
+  <div class="card full">
+    <div class="card-header">
+      <span class="card-title">Recommended Next Actions</span>
+      <span style="font-size:9px;background:#1A1A2E;color:#FF7A59;padding:2px 8px;border-radius:10px;font-weight:700;">AI-POWERED BY BREEZE</span>
+    </div>
+    <div class="card-body">
+      <div class="action-list">
+        <div class="action-item priority">
+          <div class="action-icon">🚨</div>
+          <div class="action-text">
+            <div class="action-title">Resolve SSO ticket before next call — Sarah flagged as business-critical</div>
+            <div class="action-sub">Ticket #TK-4821 open 14 days · Risk: deal stall if unresolved · Owner: Technical Support</div>
+          </div>
+          <button class="action-btn btn-orange">Escalate Now</button>
+        </div>
+        <div class="action-item priority">
+          <div class="action-icon">📅</div>
+          <div class="action-text">
+            <div class="action-title">Schedule executive sponsor call — CFO engagement has been cold for 47 days</div>
+            <div class="action-sub">Renewal in Jun 2026 · Expansion deal at risk without C-level alignment · Recommended: this week</div>
+          </div>
+          <button class="action-btn btn-orange">Schedule Call</button>
+        </div>
+        <div class="action-item normal">
+          <div class="action-icon">📄</div>
+          <div class="action-text">
+            <div class="action-title">Send Operations Hub expansion proposal — Q2 budget window closes Mar 15</div>
+            <div class="action-sub">$148K upsell opportunity · Demo completed · Decision maker: Sarah Chen · Approved assets ready above</div>
+          </div>
+          <button class="action-btn btn-teal">Send Proposal</button>
+        </div>
+        <div class="action-item normal">
+          <div class="action-icon">🏥</div>
+          <div class="action-text">
+            <div class="action-title">Share Ryman Healthcare case study — directly matches Meridian's use case profile</div>
+            <div class="action-sub">Available in approved assets above · 340-bed hospital · 60% efficiency gain cited · High relevance match</div>
+          </div>
+          <button class="action-btn btn-teal">Share Asset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-note">Data sourced from HubSpot CRM · Brandfolder DAM · Support Portal &nbsp;·&nbsp; Refreshed automatically on record open</div>
+  <div class="footer-pill">HubSpot UI Extension</div>
+</div>
+
+</body>
+</html>
